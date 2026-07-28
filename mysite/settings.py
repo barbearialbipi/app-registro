@@ -133,3 +133,15 @@ CSRF_TRUSTED_ORIGINS = [
     'https://registro-barbearia-lucas-borges.onrender.com',
     
 ]
+
+# ==========================================
+# CONFIGURAÇÕES DE SESSÃO E LOGIN (COOKIES)
+# ==========================================
+
+# Define que a sessão NÃO deve expirar quando o utilizador fecha o navegador/aplicativo
+SESSION_EXPIRE_AT_BROWSER = False
+
+# Define o tempo de vida do cookie de sessão em segundos
+# 604800 segundos = 1 semana (7 dias * 24 horas * 60 minutos * 60 segundos)
+SESSION_COOKIE_AGE = 604800 
+
