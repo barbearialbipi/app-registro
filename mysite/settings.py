@@ -144,16 +144,3 @@ SESSION_EXPIRE_AT_BROWSER = False
 # Define o tempo de vida do cookie de sessão em segundos
 # 604800 segundos = 1 semana (7 dias * 24 horas * 60 minutos * 60 segundos)
 SESSION_COOKIE_AGE = 604800 
-
-
-# ==========================================
-# CONFIGURAÇÕES DE SESSÃO PARA APK / CAPACITOR
-# ==========================================
-
-# Permite que o cookie de sessão funcione entre domínios diferentes (localhost do APK -> Servidor)
-SESSION_COOKIE_SAMESITE = 'None'
-SESSION_COOKIE_SECURE = True  # Requer que o teu servidor na nuvem use HTTPS (padrão no Render/Heroku)
-
-# Garante que a sessão é guardada no navegador do telemóvel
-SESSION_SAVE_EVERY_REQUEST = True
-
