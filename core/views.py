@@ -24,6 +24,7 @@ def conectar_google():
         print(f"Erro Google: {e}")
         return None
 
+@csrf_exempt
 # --- LOGIN ---
 def login_view(request):
     if request.session.get('autenticado'): return redirect('home')
@@ -35,6 +36,7 @@ def login_view(request):
         else: return render(request, 'login.html', {'erro': 'Senha incorreta!'})
     return render(request, 'login.html')
 
+@csrf_exempt
 # --- HOME ---
 def home(request):
     if not request.session.get('autenticado'): return redirect('login')
@@ -290,6 +292,7 @@ def home(request):
     }
     return render(request, 'index.html', context)
     
+@csrf_exempt
 # --- DELETAR ---
 def deletar_item(request, tipo, row_id):
     if not request.session.get('autenticado'): return redirect('login')
