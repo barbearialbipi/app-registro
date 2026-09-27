@@ -632,6 +632,89 @@
             justify-content: flex-end !important; 
         }
     }
+
+    /* =========================================
+       12. MODAL DE CONFIRMAÇÃO
+       ========================================= */
+    /* Fundo escuro que cobre toda a tela */
+    .modal-overlay {
+        display: none; /* Escondido por padrão */
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background-color: rgba(0, 0, 0, 0.6); /* Transparência escura */
+        z-index: 1000; /* Garante que fique acima de todos os elementos */
+        justify-content: center; /* Centraliza horizontalmente */
+        align-items: center; /* Centraliza verticalmente */
+        animation: fadeIn 0.3s ease; /* Animação suave de entrada */
+    }
+
+    /* A caixinha principal do modal */
+    .modal-box {
+        background-color: var(--bg-card); /* Usa o fundo do card (adapta ao tema) */
+        color: var(--text-primary); /* Usa o texto padrão (adapta ao tema) */
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: var(--shadow);
+        width: 90%;
+        max-width: 400px;
+        text-align: center;
+        border: 1px solid var(--border-color);
+    }
+
+    /* Título do modal */
+    .modal-title {
+        margin-top: 0;
+        color: #e74c3c; /* Vermelho para indicar alerta/atenção */
+        font-size: 1.5rem;
+        font-weight: 800;
+        border-bottom: none; /* Remove a borda padrão das tags h3 */
+        margin-bottom: 10px;
+    }
+
+    /* Texto de mensagem */
+    .modal-message {
+        margin-bottom: 25px;
+        color: var(--text-secondary); /* Cinza (adapta ao tema) */
+        font-size: 1rem;
+    }
+
+    /* Container dos botões */
+    .modal-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+    }
+
+    /* Estilo base para os botões do modal */
+    .modal-actions button {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: transform 0.1s, opacity 0.2s;
+    }
+    
+    .modal-actions button:active {
+        transform: scale(0.95); /* Efeito de clique */
+    }
+
+    /* Botão de Cancelar */
+    .btn-cancel {
+        background-color: var(--hover-bg);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+    }
+    .btn-cancel:hover { background-color: var(--border-color); }
+
+    /* Botão de Confirmar (Vermelho) */
+    .btn-confirm {
+        background-color: #e74c3c;
+        color: white;
+    }
+    .btn-confirm:hover { background-color: #c0392b; }
         
 </style>
 </head>
@@ -825,7 +908,7 @@
                                 </td>
 
                                 <td data-label="Excluir" style="text-align: right;">
-                                    <a href="{% url 'deletar_item' 'agendamento' a.row_id %}" class="btn-trash" onclick="return confirm('Tem certeza que deseja excluir?');">🗑️</a>
+                                    <a href="{% url 'deletar_item' 'agendamento' a.row_id %}" class="btn-trash" onclick="abrirModalConfirmacao(event, this.href);">🗑️</a>
                                 </td>
                             </tr>
                             {% empty %}
@@ -897,7 +980,7 @@
                             <td data-label="Valor">R$ {{ v.valor|floatformat:2 }}</td>
                             
                             <td data-label="Excluir" style="text-align: right;">
-                                <a href="{% url 'deletar_item' 'venda' v.row_id %}" class="btn-trash" onclick="return confirm('Tem certeza?');">🗑️</a>
+                                <a href="{% url 'deletar_item' 'venda' v.row_id %}" class="btn-trash" onclick="abrirModalConfirmacao(event, this.href);">🗑️</a>
                             </td>
                         </tr>
                         {% empty %}
@@ -946,7 +1029,7 @@
                             <td data-label="Descrição">{{ s.descricao }}</td>
                             <td data-label="Valor">R$ {{ s.valor|floatformat:2 }}</td>
                             <td data-label="Excluir" style="text-align: right;">
-                                <a href="{% url 'deletar_item' 'saida' s.row_id %}" class="btn-trash" onclick="return confirm('Tem certeza?');">🗑️</a>
+                                <a href="{% url 'deletar_item' 'saida' s.row_id %}" class="btn-trash" onclick="abrirModalConfirmacao(event, this.href);">🗑️</a>
                             </td>
                         </tr>
                         {% empty %}
@@ -954,6 +1037,19 @@
                         {% endfor %}
                     </tbody>
                 </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalConfirmacao" class="modal-overlay">
+        <div class="modal-box">
+            <h3 class="modal-title">⚠️ Excluir Registro</h3>
+            <p class="modal-message">Tem certeza que deseja apagar este item? Esta ação não pode ser desfeita.</p>
+            <div class="modal-actions">
+                <!-- Chama a função de fechar -->
+                <button class="btn-cancel" onclick="fecharModalConfirmacao()">Cancelar</button>
+                <!-- Chama a função de confirmar -->
+                <button class="btn-confirm" onclick="executarExclusao()">Sim, Excluir</button>
             </div>
         </div>
     </div>
@@ -1386,6 +1482,45 @@
                     console.log('Erro no PWA:', err);
                 });
             });
+        }
+
+        // ==========================================
+        //  LÓGICA DO MODAL DE CONFIRMAÇÃO
+        // ==========================================
+        
+        // Variável global para guardar a URL do botão que foi clicado
+        let urlParaExcluir = ""; 
+
+        /* 
+         * Função chamada ao clicar na lixeira
+         * event: Pega o evento do clique
+         * url: Pega o link que está no href do botão (this.href)
+         */
+        function abrirModalConfirmacao(event, url) {
+            // 1. Evita que o navegador vá para a página de exclusão imediatamente
+            event.preventDefault(); 
+            
+            // 2. Guarda o link que precisamos acessar caso o usuário confirme
+            urlParaExcluir = url; 
+            
+            // 3. Exibe o modal mudando o display para 'flex' (para centralizar o conteúdo)
+            var modal = document.getElementById('modalConfirmacao');
+            modal.style.display = 'flex'; 
+        }
+
+        /* Função para fechar o modal sem fazer nada */
+        function fecharModalConfirmacao() {
+            var modal = document.getElementById('modalConfirmacao');
+            modal.style.display = 'none'; // Esconde o modal
+            urlParaExcluir = ""; // Limpa a variável por segurança
+        }
+
+        /* Função executada ao clicar no botão vermelho "Sim, Excluir" */
+        function executarExclusao() {
+            if (urlParaExcluir !== "") {
+                // Redireciona a janela para a URL de exclusão do Django
+                window.location.href = urlParaExcluir; 
+            }
         }
     </script>
 
